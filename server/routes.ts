@@ -41,13 +41,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/suppliers/:id", async (req, res) => {
     try {
-      const updates = req.body;
+      const updateSchema = insertSupplierSchema.partial();
+      const updates = updateSchema.parse(req.body);
       const supplier = await storage.updateSupplier(req.params.id, updates);
       if (!supplier) {
         return res.status(404).json({ error: "Supplier not found" });
       }
       res.json(supplier);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid update data", details: error.errors });
+      }
       res.status(500).json({ error: "Failed to update supplier" });
     }
   });
@@ -100,13 +104,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/contracts/:id", async (req, res) => {
     try {
-      const updates = req.body;
+      const updateSchema = insertContractSchema.partial();
+      const updates = updateSchema.parse(req.body);
       const contract = await storage.updateContract(req.params.id, updates);
       if (!contract) {
         return res.status(404).json({ error: "Contract not found" });
       }
       res.json(contract);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid update data", details: error.errors });
+      }
       res.status(500).json({ error: "Failed to update contract" });
     }
   });
